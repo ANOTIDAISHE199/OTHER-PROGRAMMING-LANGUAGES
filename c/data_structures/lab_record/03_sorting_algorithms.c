@@ -1,0 +1,130 @@
+#include <stdio.h>
+
+void display(int a[], int n){
+    for(int i=0;i<n;i++)
+        printf("%d ",a[i]);
+    printf("\n");
+}
+
+void bubbleSort(int a[], int n){
+    int i,j,temp;
+    for(i=0;i<n-1;i++){
+        for(j=0;j<n-i-1;j++){
+            if(a[j] > a[j+1]){
+                temp=a[j];
+                a[j]=a[j+1];
+                a[j+1]=temp;
+            }
+        }
+    }
+}
+void insertionSort(int a[], int n){
+    int i,key,j;
+    for(i=1;i<n;i++){
+        key=a[i];
+        j=i-1;
+        while(j>=0 && a[j]>key){
+            a[j+1]=a[j];
+            j--;
+        }
+        a[j+1]=key;
+    }
+}
+int partition(int a[], int low, int high){
+    int pivot=a[high],i=low-1,temp;
+    for(int j=low;j<high;j++){
+        if(a[j] < pivot){
+            i++;
+            temp=a[i]; a[i]=a[j]; a[j]=temp;
+        }
+    }
+    temp=a[i+1]; a[i+1]=a[high]; a[high]=temp;
+    return i+1;
+}
+
+void quickSort(int a[], int low, int high){
+    if(low<high){
+        int pi=partition(a,low,high);
+        quickSort(a,low,pi-1);
+        quickSort(a,pi+1,high);
+    }
+}
+void merge(int a[], int l, int m, int r){
+    int i=l,j=m+1,k=l,temp[100];
+    while(i<=m && j<=r){
+        if(a[i]<=a[j])
+            temp[k++]=a[i++];
+        else
+            temp[k++]=a[j++];
+    }
+    while(i<=m) temp[k++]=a[i++];
+    while(j<=r) temp[k++]=a[j++];
+
+    for(i=l;i<=r;i++)
+        a[i]=temp[i];
+}
+
+void mergeSort(int a[], int l, int r){
+    if(l<r){
+        int m=(l+r)/2;
+        mergeSort(a,l,m);
+        mergeSort(a,m+1,r);
+        merge(a,l,m,r);
+    }
+}
+void heapify(int a[], int n, int i){
+    int largest=i;
+    int l=2*i+1;
+    int r=2*i+2;
+    int temp;
+
+    if(l<n && a[l]>a[largest])
+        largest=l;
+    if(r<n && a[r]>a[largest])
+        largest=r;
+
+    if(largest!=i){
+        temp=a[i]; a[i]=a[largest]; a[largest]=temp;
+        heapify(a,n,largest);
+    }
+}
+
+void heapSort(int a[], int n){
+    int i,temp;
+    for(i=n/2-1;i>=0;i--)
+        heapify(a,n,i);
+
+    for(i=n-1;i>=0;i--){
+        temp=a[0]; a[0]=a[i]; a[i]=temp;
+        heapify(a,i,0);
+    }
+}
+
+int main(){
+    int a[100],n,choice;
+
+    printf("Enter number of elements: ");
+    scanf("%d",&n);
+
+    printf("Enter elements:\n");
+    for(int i=0;i<n;i++)
+        scanf("%d",&a[i]);
+
+    printf("\n1. Bubble Sort\n2. Insertion Sort\n3. Quick Sort\n4. Merge Sort\n5. Heap Sort\n");
+    printf("Enter choice: ");
+    scanf("%d",&choice);
+
+    switch(choice){
+        case 1: bubbleSort(a,n); break;
+        case 2: insertionSort(a,n); break;
+        case 3: quickSort(a,0,n-1); break;
+        case 4: mergeSort(a,0,n-1); break;
+        case 5: heapSort(a,n); break;
+        default: printf("Invalid choice");
+    }
+
+    printf("Sorted list:\n");
+    display(a,n);
+
+    return 0;
+}
